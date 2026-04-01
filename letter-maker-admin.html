@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Love Letter Website Maker</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap');
+
+  :root {
+    --rose: #e8647a;
+    --rose-light: #fde8ec;
+    --rose-mid: #f5a0b0;
+    --ink: #1a1014;
+    --muted: #7a5f65;
+    --surface: #fff9fa;
+    --border: #f0d0d6;
+    --success: #4caf82;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--surface);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  header {
+    background: linear-gradient(135deg, #e8647a 0%, #c94466 50%, #a83060 100%);
+    padding: 48px 32px 40px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 18 L33 28 L44 28 L35 34 L38 44 L30 38 L22 44 L25 34 L16 28 L27 28Z' fill='rgba(255,255,255,0.04)'/%3E%3C/svg%3E");
+    background-size: 60px 60px;
+  }
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    font-weight: 300;
+    color: #fff;
+    letter-spacing: 2px;
+    position: relative;
+    text-shadow: 0 2px 20px rgba(0,0,0,0.2);
+  }
+  header p {
+    color: rgba(255,255,255,0.8);
+    font-size: 1rem;
+    margin-top: 10px;
+    position: relative;
+  }
+
+  /* ── Layout ── */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 48px 24px 80px;
+  }
+
+  /* ── Steps ── */
+  .step {
+    background: #fff;
+    border: 1.5px solid var(--border);
+    border-radius: 20px;
+    padding: 36px 40px;
+    margin-bottom: 28px;
+    position: relative;
+    transition: box-shadow 0.3s;
+  }
+  .step:hover { box-shadow: 0 8px 40px rgba(232,100,122,0.1); }
+
+  .step-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px; height: 36px;
+    background: linear-gradient(135deg, var(--rose), #c94466);
+    color: white;
+    border-radius: 50%;
+    font-size: 0.85rem;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .step-header h2 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.55rem;
+    font-weight: 400;
+    color: var(--ink);
+  }
+  .step-header p {
+    font-size: 0.88rem;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── Fields ── */
+  label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+    margin-top: 20px;
+  }
+  label:first-of-type { margin-top: 0; }
+
+  input[type="text"],
+  textarea {
+    width: 100%;
+    padding: 14px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--surface);
+    transition: border-color 0.25s, box-shadow 0.25s;
+    outline: none;
+    resize: vertical;
+  }
+  input[type="text"]:focus,
+  textarea:focus {
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px rgba(232,100,122,0.12);
+  }
+  textarea { min-height: 160px; line-height: 1.7; }
+
+  /* ── File upload ── */
+  .file-upload {
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    padding: 28px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: var(--surface);
+    position: relative;
+  }
+  .file-upload:hover, .file-upload.drag-over {
+    border-color: var(--rose);
+    background: var(--rose-light);
+  }
+  .file-upload input { display: none; }
+  .file-upload .upload-icon { font-size: 2rem; margin-bottom: 10px; }
+  .file-upload .upload-text { font-size: 0.9rem; color: var(--muted); }
+  .file-upload .upload-hint { font-size: 0.78rem; color: #bbb; margin-top: 5px; }
+  .file-upload .file-name {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    color: var(--rose);
+    font-weight: 500;
+  }
+  .file-upload .preview-img {
+    max-height: 140px;
+    max-width: 100%;
+    border-radius: 10px;
+    margin-top: 14px;
+    object-fit: cover;
+  }
+
+  /* ── Letter tabs ── */
+  .letter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    padding: 8px 20px;
+    border-radius: 30px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--muted);
+  }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--rose), #c94466);
+    border-color: transparent;
+    color: white;
+    font-weight: 500;
+    box-shadow: 0 4px 14px rgba(232,100,122,0.35);
+  }
+  .letter-panel { display: none; }
+  .letter-panel.active { display: block; }
+
+  /* ── Color theme picker ── */
+  .theme-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .theme-option {
+    border: 2px solid transparent;
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+  .theme-option:hover { border-color: var(--rose); }
+  .theme-option.selected { border-color: var(--rose); box-shadow: 0 0 0 3px rgba(232,100,122,0.2); }
+  .theme-swatch {
+    height: 42px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  /* ── Add/Remove letter buttons ── */
+  .letter-controls {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .btn-add, .btn-remove {
+    padding: 8px 18px;
+    border-radius: 30px;
+    border: 1.5px solid var(--border);
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-add { color: var(--rose); border-color: var(--rose); }
+  .btn-add:hover { background: var(--rose-light); }
+  .btn-remove { color: #999; }
+  .btn-remove:hover { border-color: #ff6b6b; color: #ff6b6b; background: #fff0f0; }
+
+  /* ── Generate button ── */
+  .generate-wrap {
+    text-align: center;
+    margin-top: 40px;
+  }
+  .btn-generate {
+    display: inline-block;
+    padding: 20px 56px;
+    background: linear-gradient(135deg, #e8647a 0%, #c94466 50%, #a83060 100%);
+    color: white;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 8px 30px rgba(232,100,122,0.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-generate:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 40px rgba(232,100,122,0.5);
+  }
+  .btn-generate:active { transform: translateY(-1px); }
+
+  /* ── Success toast ── */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--success);
+    color: white;
+    padding: 16px 32px;
+    border-radius: 50px;
+    font-weight: 500;
+    font-size: 0.95rem;
+    box-shadow: 0 8px 30px rgba(76,175,130,0.4);
+    transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+    z-index: 9999;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .step { padding: 28px 20px; }
+    .theme-grid { grid-template-columns: repeat(2, 1fr); }
+    .btn-generate { padding: 18px 36px; font-size: 1.2rem; }
+  }
+
+  /* ── Divider ── */
+  .divider { height: 1.5px; background: var(--border); margin: 24px 0; border-radius: 2px; }
+
+  /* ── Section note ── */
+  .note {
+    background: var(--rose-light);
+    border-left: 3px solid var(--rose);
+    border-radius: 0 10px 10px 0;
+    padding: 12px 16px;
+    font-size: 0.85rem;
+    color: var(--rose);
+    margin-top: 14px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Love Letter Website Maker</h1>
+  <p>Fill upan mo beh</p>
+</header>
+
+<div class="container">
+
+  <!-- STEP 1: Site Details -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-badge">1</span>
+      <div>
+        <h2>Site Details</h2>
+        <p>The name & greeting shown on the home screen</p>
+      </div>
+    </div>
+
+    <label>Site Title (shown in browser tab) - PINAKA TOP NUNG MISMONG WEBSITE.</label>
+    <input type="text" id="siteTitle" placeholder="e.g. Letters For Ly" value="Top Title">
+
+    <label>Homepage Heading - PINAKA HEADER NUNG LETTER.</label>
+    <input type="text" id="homeHeading" placeholder="e.g. Letters for Ly 💕" value="Header">
+
+    <label>Homepage Subtitle - Description nung Header.</label>
+    <input type="text" id="homeSubtitle" placeholder="A short message shown under the heading" value="Subtitle">
+
+    <label>Your Name (for signature)</label>
+    <input type="text" id="senderName" placeholder="e.g. From Me 💕" value="Ly">
+  </div>
+
+  <!-- STEP 2: Photos -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-badge">2</span>
+      <div>
+        <h2>Photos</h2>
+        <p>One background/blur photo + a sidebar/photobooth strip image</p>
+      </div>
+    </div>
+
+    <label>Home Screen Background Photo</label>
+    <div class="file-upload" id="bgUploadArea" onclick="document.getElementById('bgPhoto').click()">
+      <input type="file" id="bgPhoto" accept="image/*" onchange="handlePhotoUpload('bgPhoto','bgPreview','bgName','bgUploadArea')">
+      <div class="upload-icon"></div>
+      <div class="upload-text">Click or drag & drop your photo here</div>
+      <div class="upload-hint">JPG, PNG, WEBP — Yung blurred behind the home screen</div>
+      <div class="file-name" id="bgName"></div>
+      <img id="bgPreview" class="preview-img" style="display:none">
+    </div>
+
+    <label>Letter / Sidebar Photo (photobooth strip, couple photo, etc.)</label>
+    <div class="file-upload" id="sideUploadArea" onclick="document.getElementById('sidePhoto').click()">
+      <input type="file" id="sidePhoto" accept="image/*" onchange="handlePhotoUpload('sidePhoto','sidePreview','sideName','sideUploadArea')">
+      <div class="upload-icon">📸</div>
+      <div class="upload-text">Click or drag & drop your photo here</div>
+      <div class="upload-hint">This appears in the sidebar on desktop and as a slider on mobile</div>
+      <div class="file-name" id="sideName"></div>
+      <img id="sidePreview" class="preview-img" style="display:none">
+    </div>
+    <div class="note">Pwede ka gumamit ng same photos din.</div>
+  </div>
+
+  <!-- STEP 3: Letters -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-badge">3</span>
+      <div>
+        <h2>Your Letters</h2>
+        <p>Write 1–5 letters. Each gets its own card and music.</p>
+      </div>
+    </div>
+
+    <div class="letter-controls">
+      <button class="btn-add" onclick="addLetter()">＋ Add Letter</button>
+      <button class="btn-remove" onclick="removeLetter()">− Remove Last</button>
+    </div>
+
+    <div class="letter-tabs" id="letterTabs"></div>
+    <div id="letterPanels"></div>
+  </div>
+
+  <!-- STEP 4: Color Theme -->
+  <div class="step">
+    <div class="step-header">
+      <span class="step-badge">4</span>
+      <div>
+        <h2>Color Theme</h2>
+        <p>Pick the overall vibe of your letter pages</p>
+      </div>
+    </div>
+
+    <div class="theme-grid">
+      <div class="theme-option selected" data-theme="rose" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#ff6b6b,#ff8e8e)"></div>
+        Rose Pink
+      </div>
+      <div class="theme-option" data-theme="teal" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#4ecdc4,#44a08d)"></div>
+        Teal
+      </div>
+      <div class="theme-option" data-theme="lavender" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#b06ab3,#4568dc)"></div>
+        Lavender
+      </div>
+      <div class="theme-option" data-theme="gold" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#f7971e,#ffd200)"></div>
+        Golden
+      </div>
+      <div class="theme-option" data-theme="midnight" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#232526,#414345)"></div>
+        Midnight
+      </div>
+      <div class="theme-option" data-theme="blush" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#ffecd2,#fcb69f)"></div>
+        Blush
+      </div>
+      <div class="theme-option" data-theme="sage" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#56ab2f,#a8e063)"></div>
+        Sage
+      </div>
+      <div class="theme-option" data-theme="crimson" onclick="selectTheme(this)">
+        <div class="theme-swatch" style="background: linear-gradient(135deg,#8b0000,#c0392b)"></div>
+        Deep Red
+      </div>
+    </div>
+  </div>
+
+  <!-- GENERATE -->
+  <div class="generate-wrap">
+    <button class="btn-generate" onclick="generateSite()">
+      ✨ Generate &amp; Download Website
+    </button>
+    <p style="margin-top:18px; font-size:0.85rem; color:var(--muted);">
+      You'll get a single <strong>index.html</strong> file — just open it in any browser! No internet needed.
+    </p>
+  </div>
+
+</div>
+
+<div class="toast" id="toast">✅ Website downloaded! Open index.html to view it.</div>
+
+<script>
+// ── State ──
+const photoData = { bg: null, side: null };
+let selectedTheme = 'rose';
+const letters = [];
+let activeLetter = 0;
+
+const themeMap = {
+  rose:     { accent:'#ff6b6b', accent2:'#ff8e8e', heartColor:'rgba(255,105,180,0.6)', bg:'#0f0f0f' },
+  teal:     { accent:'#4ecdc4', accent2:'#44a08d', heartColor:'rgba(78,205,196,0.6)',  bg:'#0a1a1a' },
+  lavender: { accent:'#b06ab3', accent2:'#4568dc', heartColor:'rgba(176,106,179,0.6)', bg:'#0d0a1a' },
+  gold:     { accent:'#f7971e', accent2:'#ffd200', heartColor:'rgba(255,210,0,0.6)',   bg:'#1a1200' },
+  midnight: { accent:'#aaa',    accent2:'#ccc',    heartColor:'rgba(200,200,200,0.5)', bg:'#111'    },
+  blush:    { accent:'#fcb69f', accent2:'#ffecd2', heartColor:'rgba(252,182,159,0.7)', bg:'#1a0f0a' },
+  sage:     { accent:'#56ab2f', accent2:'#a8e063', heartColor:'rgba(86,171,47,0.6)',   bg:'#0a1500' },
+  crimson:  { accent:'#c0392b', accent2:'#8b0000', heartColor:'rgba(192,57,43,0.6)',   bg:'#0f0000' },
+};
+
+// ── Init letters ──
+function initLetters() {
+  for (let i = 0; i < 3; i++) addLetter();
+}
+
+function addLetter() {
+  if (letters.length >= 5) { alert('Maximum 5 letters!'); return; }
+  const idx = letters.length;
+  const icons = ['💌','💝','✉️','💖','💗'];
+  letters.push({
+    icon: icons[idx] || '💌',
+    title: `Letter ${idx + 1}`,
+    subtitle: '',
+    recipient: 'My Dearest',
+    tagline: '',
+    body: '',
+    song: null,
+    songName: '',
+  });
+  renderTabs();
+  switchTab(idx);
+}
+
+function removeLetter() {
+  if (letters.length <= 1) { alert('You need at least one letter!'); return; }
+  letters.pop();
+  if (activeLetter >= letters.length) activeLetter = letters.length - 1;
+  renderTabs();
+  switchTab(activeLetter);
+}
+
+function renderTabs() {
+  const tabsEl = document.getElementById('letterTabs');
+  const panelsEl = document.getElementById('letterPanels');
+  tabsEl.innerHTML = '';
+  panelsEl.innerHTML = '';
+
+  letters.forEach((l, i) => {
+    // Tab
+    const btn = document.createElement('button');
+    btn.className = 'tab-btn' + (i === activeLetter ? ' active' : '');
+    btn.textContent = l.icon + ' Letter ' + (i+1);
+    btn.onclick = () => switchTab(i);
+    tabsEl.appendChild(btn);
+
+    // Panel
+    const panel = document.createElement('div');
+    panel.className = 'letter-panel' + (i === activeLetter ? ' active' : '');
+    panel.innerHTML = `
+      <label>Card Title (shown on home screen)</label>
+      <input type="text" placeholder="e.g. First Letter" value="${esc(l.title)}" oninput="letters[${i}].title=this.value; updateTabLabel(${i})">
+
+      <label>Card Subtitle (song or short tagline)</label>
+      <input type="text" placeholder="e.g. Pag-Ibig ay Kanibalismo" value="${esc(l.subtitle)}" oninput="letters[${i}].subtitle=this.value">
+
+      <label>Letter Greeting (e.g. My Dearest Ly ;p)</label>
+      <input type="text" placeholder="e.g. My Dearest Love" value="${esc(l.recipient)}" oninput="letters[${i}].recipient=this.value">
+
+      <label>Tagline / Date under greeting</label>
+      <input type="text" placeholder="e.g. December 26, 2025" value="${esc(l.tagline)}" oninput="letters[${i}].tagline=this.value">
+
+      <label>Letter Body</label>
+      <textarea placeholder="Write your letter here... ✍️" oninput="letters[${i}].body=this.value">${esc(l.body)}</textarea>
+
+      <label>Card Icon (emoji) - Eto yung sa name nung letter neng.</label>
+      <input type="text" placeholder="💌" value="${esc(l.icon)}" oninput="letters[${i}].icon=this.value; updateTabLabel(${i})" style="max-width:120px">
+
+      <label>Background Music (MP3) - Yung music mismo, need yan naka .mp3 format.</label>
+      <div class="file-upload" id="songArea${i}" onclick="document.getElementById('song${i}').click()">
+        <input type="file" id="song${i}" accept="audio/mp3,audio/*" onchange="handleSongUpload(${i})">
+        <div class="upload-icon">🎵</div>
+        <div class="upload-text">Click to upload an MP3</div>
+        <div class="upload-hint">This song will play when the letter opens</div>
+        <div class="file-name" id="songName${i}">${esc(l.songName)}</div>
+      </div>
+    `;
+    panelsEl.appendChild(panel);
+  });
+}
+
+function updateTabLabel(i) {
+  const tabs = document.querySelectorAll('.tab-btn');
+  if (tabs[i]) tabs[i].textContent = (letters[i].icon || '💌') + ' Letter ' + (i+1);
+}
+
+function switchTab(i) {
+  activeLetter = i;
+  document.querySelectorAll('.tab-btn').forEach((b,j) => b.classList.toggle('active', j===i));
+  document.querySelectorAll('.letter-panel').forEach((p,j) => p.classList.toggle('active', j===i));
+}
+
+// ── Photo uploads ──
+function handlePhotoUpload(inputId, previewId, nameId, areaId) {
+  const input = document.getElementById(inputId);
+  const file = input.files[0];
+  if (!file) return;
+  const key = inputId === 'bgPhoto' ? 'bg' : 'side';
+  const reader = new FileReader();
+  reader.onload = e => {
+    photoData[key] = e.target.result;
+    const preview = document.getElementById(previewId);
+    preview.src = e.target.result;
+    preview.style.display = 'block';
+    document.getElementById(nameId).textContent = '✓ ' + file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Song uploads ──
+function handleSongUpload(i) {
+  const input = document.getElementById('song' + i);
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    letters[i].song = e.target.result;
+    letters[i].songName = file.name.replace('.mp3','').replace(/_/g,' ');
+    document.getElementById('songName' + i).textContent = '✓ ' + file.name;
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Theme ──
+function selectTheme(el) {
+  document.querySelectorAll('.theme-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedTheme = el.dataset.theme;
+}
+
+// ── Helpers ──
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Generate ──
+function generateSite() {
+  // Validate
+  const hasBody = letters.some(l => l.body.trim().length > 0);
+  if (!hasBody) {
+    alert('Please write at least one letter before generating! ✍️');
+    return;
+  }
+
+  const t = themeMap[selectedTheme];
+  const bgImg = photoData.bg || '';
+  const sideImg = photoData.side || bgImg;
+
+  const siteTitle = document.getElementById('siteTitle').value || 'Letters';
+  const homeHeading = document.getElementById('homeHeading').value || 'Letters For You 💕';
+  const homeSubtitle = document.getElementById('homeSubtitle').value || '';
+  const senderName = document.getElementById('senderName').value || 'With Love ♡';
+
+  // Build letter cards HTML
+  const cardsHTML = letters.map((l, i) => `
+    <div class="letter-card" onclick="openLetter(${i+1})">
+      <div class="letter-icon">${l.icon || '💌'}</div>
+      <h2>${l.title || 'Letter '+(i+1)}</h2>
+      <p>${l.subtitle || ''}</p>
+    </div>
+  `).join('');
+
+  // Build letter screens HTML
+  const screensHTML = letters.map((l, i) => {
+    const n = i + 1;
+    return `
+    <div class="letter-screen" id="letter${n}">
+      <div class="letter-background">
+        ${bgImg ? `<img src="${bgImg}" alt="bg">` : `<div style="width:100%;height:100%;background:${t.bg}"></div>`}
+      </div>
+      <div class="photo-sidebar">
+        ${sideImg ? `
+        <div class="photo-frame" style="background-image:url('${sideImg}')"></div>
+        <div class="photo-frame" style="background-image:url('${sideImg}')"></div>
+        <div class="photo-frame" style="background-image:url('${sideImg}')"></div>
+        ` : ''}
+      </div>
+      <button class="back-button" onclick="goBack()">Back</button>
+      ${l.song ? `
+      <div class="music-controls">
+        <span class="music-icon">🎵</span>
+        <button class="music-button" onclick="toggleMusic(${n})" id="playBtn${n}">▶</button>
+        <span class="music-label">${l.songName || 'Music'}</span>
+        <input type="range" class="volume-control" min="0" max="100" value="50" oninput="changeVolume(${n},this.value)">
+      </div>
+      <audio id="audio${n}" loop>
+        <source src="${l.song}" type="audio/mpeg">
+      </audio>
+      ` : `<div class="music-controls" style="opacity:0.4"><span>🎵 No music for this letter</span></div>`}
+      <div class="letter-content-wrapper">
+        <div class="letter-content">
+          <div class="mobile-image-slider">
+            <div class="slider-track">
+              ${sideImg ? `
+              <div class="slider-image" style="background-image:url('${sideImg}')"></div>
+              <div class="slider-image" style="background-image:url('${sideImg}')"></div>
+              <div class="slider-image" style="background-image:url('${sideImg}')"></div>
+              ` : ''}
+            </div>
+          </div>
+          <div class="letter-header">
+            <h1>${l.recipient || 'My Dearest'}</h1>
+            ${l.tagline ? `<p class="letter-date">${l.tagline}</p>` : ''}
+          </div>
+          <div class="letter-body">${(l.body || '').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+          <div class="letter-signature">— ${senderName}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  // Inline styles with chosen theme
+  const generatedHTML = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>${siteTitle}</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Georgia','Times New Roman',serif; overflow-x:hidden; background:${t.bg}; }
+.hearts-container { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:1000; overflow:hidden; }
+.heart { position:absolute; font-size:20px; color:${t.heartColor}; animation:floatHeart 15s infinite; opacity:0; }
+@keyframes floatHeart {
+  0%  { opacity:0; transform:translateY(100vh) rotate(0deg); }
+  10% { opacity:1; }
+  90% { opacity:1; }
+  100%{ opacity:0; transform:translateY(-100vh) rotate(360deg); }
+}
+.selection-screen {
+  min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center;
+  padding:40px 20px; position:relative; overflow:hidden;
+  ${bgImg ? `background-image:url('${bgImg}'); background-size:cover; background-position:center;` : `background:${t.bg};`}
+}
+.selection-screen::before {
+  content:''; position:absolute; inset:0;
+  background:rgba(0,0,0,0.42); backdrop-filter:blur(8px); -webkit-backdrop-filter:blur(8px); z-index:0;
+}
+.selection-title { font-size:3.2rem; color:#fff; text-align:center; margin-bottom:16px; font-weight:300; letter-spacing:3px; text-shadow:0 0 30px rgba(255,255,255,0.3); position:relative; z-index:1; animation:fadeInDown 1s ease; }
+.selection-subtitle { font-size:1.1rem; color:rgba(255,255,255,0.75); text-align:center; margin-bottom:56px; position:relative; z-index:1; }
+@keyframes fadeInDown { from{opacity:0;transform:translateY(-30px)} to{opacity:1;transform:translateY(0)} }
+.letters-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:36px; max-width:1100px; width:100%; position:relative; z-index:1; padding:0 20px; }
+.letter-card { background:rgba(255,255,255,0.06); backdrop-filter:blur(10px); border:2px solid rgba(255,255,255,0.12); border-radius:20px; padding:40px 28px; text-align:center; cursor:pointer; transition:all 0.4s cubic-bezier(0.175,0.885,0.32,1.275); animation:fadeInUp 1s ease backwards; }
+.letter-card:hover { transform:translateY(-10px) scale(1.02); border-color:rgba(255,255,255,0.3); box-shadow:0 20px 60px rgba(0,0,0,0.4); }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+.letter-card:nth-child(1){animation-delay:0.2s}
+.letter-card:nth-child(2){animation-delay:0.4s}
+.letter-card:nth-child(3){animation-delay:0.6s}
+.letter-card:nth-child(4){animation-delay:0.8s}
+.letter-card:nth-child(5){animation-delay:1.0s}
+.letter-icon { font-size:3.8rem; margin-bottom:18px; transition:transform 0.4s; }
+.letter-card:hover .letter-icon { transform:scale(1.1) rotate(5deg); }
+.letter-card h2 { font-size:1.8rem; color:#fff; margin-bottom:8px; font-weight:400; letter-spacing:2px; }
+.letter-card p  { color:rgba(255,255,255,0.65); font-size:0.95rem; }
+.letter-screen  { display:none; min-height:100vh; position:relative; overflow-y:auto; overflow-x:hidden; }
+.letter-screen.active { display:block; }
+.letter-background { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; }
+.letter-background::before { content:''; position:absolute; inset:0; background:rgba(0,0,0,0.28); z-index:1; }
+.letter-background img { width:100%; height:100%; object-fit:cover; filter:brightness(0.78); }
+.photo-sidebar { position:fixed; right:0; top:0; width:290px; height:100vh; z-index:5; display:flex; flex-direction:column; gap:0; pointer-events:none; }
+.photo-frame { flex:1; background-size:cover; background-position:center; border-left:5px solid rgba(255,255,255,0.25); opacity:0.68; transition:all 0.5s; }
+.mobile-image-slider { display:none; width:100%; height:240px; margin:28px 0; overflow:hidden; position:relative; }
+.slider-track { display:flex; animation:slide 20s linear infinite; height:100%; }
+.slider-image { min-width:100%; width:100%; height:100%; background-size:cover; background-position:center; background-repeat:no-repeat; flex-shrink:0; }
+@keyframes slide { 0%{transform:translateX(0)} 33.33%{transform:translateX(-100%)} 66.66%{transform:translateX(-200%)} 100%{transform:translateX(0)} }
+.letter-content-wrapper { position:relative; z-index:2; min-height:100vh; display:flex; justify-content:center; padding:96px 20px 100px; }
+.letter-content { max-width:680px; width:100%; background:rgba(255,255,255,0.96); border-radius:20px; padding:50px 42px; box-shadow:0 30px 90px rgba(0,0,0,0.5); animation:letterAppear 1s ease; border:3px solid rgba(255,182,193,0.45); }
+@keyframes letterAppear { from{opacity:0;transform:scale(0.9) translateY(30px)} to{opacity:1;transform:scale(1) translateY(0)} }
+.letter-header { text-align:center; margin-bottom:36px; padding-bottom:28px; border-bottom:3px double ${t.accent}; position:relative; }
+.letter-header::after { content:'♥'; position:absolute; bottom:-14px; left:50%; transform:translateX(-50%); background:white; padding:0 14px; color:${t.accent}; font-size:1.4rem; }
+.letter-header h1 { font-size:2.3rem; color:#2c3e50; margin-bottom:10px; font-weight:400; }
+.letter-date { color:#7f8c8d; font-size:0.97rem; font-style:italic; }
+.letter-body { color:#2c3e50; font-size:1.12rem; line-height:2; text-align:justify; white-space:pre-wrap; margin-bottom:36px; }
+.letter-signature { text-align:right; font-size:1.25rem; color:#34495e; font-style:italic; margin-top:36px; padding-top:18px; border-top:2px solid rgba(255,105,180,0.28); }
+.back-button { position:fixed; top:20px; left:20px; z-index:999; background:linear-gradient(135deg,${t.accent},${t.accent2}); border:none; padding:14px 28px; border-radius:50px; font-size:1rem; color:white; cursor:pointer; transition:all 0.3s; font-family:'Georgia',serif; box-shadow:0 5px 20px rgba(0,0,0,0.3); font-weight:600; }
+.back-button:hover { transform:translateX(-5px) scale(1.05); }
+.music-controls { position:fixed; bottom:20px; left:50%; transform:translateX(-50%); z-index:999; background:rgba(255,255,255,0.96); border-radius:50px; padding:14px 28px; box-shadow:0 10px 40px rgba(0,0,0,0.25); display:flex; align-items:center; gap:14px; border:2px solid rgba(255,105,180,0.25); }
+.music-icon { font-size:1.4rem; animation:musicPulse 2s ease infinite; }
+@keyframes musicPulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.18)} }
+.music-button { background:linear-gradient(135deg,${t.accent},${t.accent2}); border:none; color:white; width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:1.05rem; transition:all 0.3s; box-shadow:0 4px 15px rgba(0,0,0,0.2); font-family:Arial,sans-serif; }
+.music-button:hover { transform:scale(1.15); }
+.volume-control { width:110px; cursor:pointer; accent-color:${t.accent}; }
+.music-label { font-size:0.88rem; color:#555; font-weight:600; }
+.sparkle { position:fixed; pointer-events:none; animation:sparkleFloat 3s ease-out forwards; z-index:1001; }
+@keyframes sparkleFloat { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-100px) scale(0)} }
+@media(max-width:768px){
+  .selection-title{font-size:2.4rem}
+  .letters-grid{grid-template-columns:1fr;gap:24px}
+  .letter-content{padding:36px 22px}
+  .photo-sidebar{display:none}
+  .mobile-image-slider{display:block}
+  .letter-content-wrapper{padding:74px 14px 100px}
+  .music-controls{width:calc(100% - 28px);max-width:380px;bottom:14px;padding:12px 18px}
+  .volume-control{width:76px}
+  .music-label{display:none}
+}
+</style>
+</head>
+<body>
+<div class="hearts-container" id="heartsContainer"></div>
+
+<div class="selection-screen" id="selectionScreen">
+  <h1 class="selection-title">${homeHeading}</h1>
+  <p class="selection-subtitle">${homeSubtitle}</p>
+  <div class="letters-grid">${cardsHTML}</div>
+</div>
+
+${screensHTML}
+
+<script>
+let currentAudio=null,currentLetter=0;
+function createHeart(){
+  const h=document.createElement('div');
+  h.className='heart';
+  h.textContent=['💕','💖','💗','💓','💝','❤️','💘'][Math.floor(Math.random()*7)];
+  h.style.left=Math.random()*100+'%';
+  h.style.fontSize=(Math.random()*20+14)+'px';
+  h.style.animationDuration=(Math.random()*10+10)+'s';
+  h.style.animationDelay=Math.random()*5+'s';
+  document.getElementById('heartsContainer').appendChild(h);
+  setTimeout(()=>h.remove(),20000);
+}
+setInterval(createHeart,800);
+for(let i=0;i<10;i++) setTimeout(createHeart,i*300);
+function createSparkle(x,y){
+  const s=document.createElement('div');
+  s.className='sparkle';
+  s.textContent=['✨','⭐','🌟','💫'][Math.floor(Math.random()*4)];
+  s.style.left=x+'px'; s.style.top=y+'px';
+  s.style.fontSize=(Math.random()*14+10)+'px';
+  document.body.appendChild(s);
+  setTimeout(()=>s.remove(),3000);
+}
+let st;
+document.addEventListener('scroll',()=>{
+  clearTimeout(st);
+  st=setTimeout(()=>{
+    if(currentLetter>0) createSparkle(Math.random()*window.innerWidth,window.scrollY+Math.random()*window.innerHeight);
+  },100);
+});
+function openLetter(n){
+  if(currentAudio){currentAudio.pause();currentAudio.currentTime=0;}
+  document.getElementById('selectionScreen').style.display='none';
+  document.getElementById('letter'+n).classList.add('active');
+  currentLetter=n;
+  const a=document.getElementById('audio'+n);
+  if(a){currentAudio=a;currentAudio.volume=0.5;}
+  for(let i=0;i<15;i++) setTimeout(()=>createSparkle(Math.random()*window.innerWidth,Math.random()*window.innerHeight),i*100);
+  window.scrollTo(0,0);
+}
+function goBack(){
+  if(currentAudio){
+    currentAudio.pause();currentAudio.currentTime=0;
+    const pb=document.getElementById('playBtn'+currentLetter);
+    if(pb) pb.textContent='▶';
+  }
+  document.querySelectorAll('.letter-screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('selectionScreen').style.display='flex';
+  currentLetter=0; window.scrollTo(0,0);
+}
+function toggleMusic(n){
+  const a=document.getElementById('audio'+n),b=document.getElementById('playBtn'+n);
+  if(!a) return;
+  if(a.paused){a.play();b.textContent='❚❚';}else{a.pause();b.textContent='▶';}
+}
+function changeVolume(n,v){
+  const a=document.getElementById('audio'+n);
+  if(a) a.volume=v/100;
+}
+<\/script>
+</body>
+</html>`;
+
+  // Download
+  const blob = new Blob([generatedHTML], { type: 'text/html' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href = url;
+  a.download = 'index.html';
+  a.click();
+  URL.revokeObjectURL(url);
+
+  // Toast
+  const toast = document.getElementById('toast');
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 4000);
+}
+
+// ── Init ──
+initLetters();
+</script>
+</body>
+</html>
